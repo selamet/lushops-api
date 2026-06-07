@@ -7,9 +7,11 @@ from app.core.database import get_session
 from app.modules.auth.dependencies import get_current_user, require_roles
 from app.modules.auth.models import User, UserRole
 from app.modules.containers import service
+from app.modules.containers.models import ActionStatus
 from app.modules.containers.schemas import (
     ActionOut,
     ActionRequest,
+    ActionResult,
     ContainerCreate,
     ContainerOut,
     ContainerUpdate,
@@ -64,8 +66,21 @@ async def run_action(container_id: str, payload: ActionRequest, db: DbSession, u
 
 
 @router.get("/containers/{container_id}/actions", response_model=list[ActionOut])
-async def list_actions(container_id: str, db: DbSession):
-    return await service.list_actions(db, container_id)
+async def list_actions(
+    container_id: str,
+    db: DbSession,
+    status: Annotated[ActionStatus | None, Query()] = None,
+):
+    return await service.list_actions(db, container_id, status)
+
+
+@router.patch(
+    "/containers/{container_id}/actions/{action_id}",
+    response_model=ActionOut,
+    dependencies=[Writer],
+)
+async def report_action(container_id: str, action_id: str, payload: ActionResult, db: DbSession):
+    return await service.report_action(db, container_id, action_id, payload.status)
 
 
 @router.get("/containers/{container_id}/logs", response_model=list[LogOut])

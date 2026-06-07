@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import Literal
 
 from pydantic import Field
 
@@ -72,6 +73,12 @@ class ContainerOut(CamelModel):
 
 class ActionRequest(CamelModel):
     action: ActionKind
+
+
+class ActionResult(CamelModel):
+    """Reported by the on-VM agent after it executes a pending action."""
+
+    status: Literal[ActionStatus.success, ActionStatus.failed]
 
 
 class ActionOut(CamelModel):

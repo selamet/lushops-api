@@ -5,7 +5,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.exceptions import NotFoundError
 from app.modules.apps.service import get_app
-from app.modules.containers.models import ActionKind, Container, ContainerAction, LogEntry
+from app.modules.containers.models import ActionKind, ActionStatus, Container, ContainerAction, LogEntry
 from app.modules.containers.schemas import ContainerCreate, ContainerUpdate, LogIngest
 
 
@@ -60,14 +60,29 @@ async def run_action(db: AsyncSession, container_id: str, action: ActionKind, us
     return record
 
 
-async def list_actions(db: AsyncSession, container_id: str) -> list[ContainerAction]:
+async def list_actions(
+    db: AsyncSession, container_id: str, status: ActionStatus | None = None
+) -> list[ContainerAction]:
     await get_container(db, container_id)
-    result = await db.execute(
-        select(ContainerAction)
-        .where(ContainerAction.container_id == container_id)
-        .order_by(ContainerAction.created_at.desc())
-    )
+    stmt = select(ContainerAction).where(ContainerAction.container_id == container_id)
+    if status is not None:
+        stmt = stmt.where(ContainerAction.status == status)
+    result = await db.execute(stmt.order_by(ContainerAction.created_at.desc()))
     return list(result.scalars().all())
+
+
+async def report_action(
+    db: AsyncSession, container_id: str, action_id: str, status: ActionStatus
+) -> ContainerAction:
+    """Record the outcome of a pending action once the on-VM agent has run it."""
+    await get_container(db, container_id)
+    action = await db.get(ContainerAction, action_id)
+    if not action or action.container_id != container_id:
+        raise NotFoundError("Action not found")
+    action.status = status
+    await db.commit()
+    await db.refresh(action)
+    return action
 
 
 async def ingest_log(db: AsyncSession, container_id: str, payload: LogIngest) -> LogEntry:

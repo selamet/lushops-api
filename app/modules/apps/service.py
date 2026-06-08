@@ -75,5 +75,6 @@ async def update_app(db: AsyncSession, app_id: str, payload: AppUpdate, user_id:
 
 async def delete_app(db: AsyncSession, app_id: str, user_id: str) -> None:
     app = await get_app(db, app_id, user_id)
+    await orgs.require_owner(db, user_id, app.organization_id)
     await db.delete(app)
     await db.commit()

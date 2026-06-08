@@ -5,6 +5,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.exceptions import NotFoundError
 from app.modules.apps.service import get_app
+from app.modules.organizations import service as orgs
 from app.modules.containers.models import ActionKind, ActionStatus, Container, ContainerAction, LogEntry
 from app.modules.containers.schemas import ContainerCreate, ContainerUpdate, LogIngest
 
@@ -44,6 +45,8 @@ async def update_container(db: AsyncSession, container_id: str, payload: Contain
 
 async def delete_container(db: AsyncSession, container_id: str, user_id: str) -> None:
     container = await get_container(db, container_id, user_id)
+    app = await get_app(db, container.app_id, user_id)
+    await orgs.require_owner(db, user_id, app.organization_id)
     await db.delete(container)
     await db.commit()
 

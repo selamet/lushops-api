@@ -8,8 +8,8 @@ from app.modules.metrics.models import MetricSample
 from app.modules.metrics.schemas import MetricIngest
 
 
-async def ingest_sample(db: AsyncSession, container_id: str, payload: MetricIngest) -> MetricSample:
-    await get_container(db, container_id)
+async def ingest_sample(db: AsyncSession, container_id: str, payload: MetricIngest, user_id: str) -> MetricSample:
+    await get_container(db, container_id, user_id)
     sample = MetricSample(
         container_id=container_id,
         cpu=payload.cpu,
@@ -23,8 +23,8 @@ async def ingest_sample(db: AsyncSession, container_id: str, payload: MetricInge
     return sample
 
 
-async def list_samples(db: AsyncSession, container_id: str, limit: int) -> list[MetricSample]:
-    await get_container(db, container_id)
+async def list_samples(db: AsyncSession, container_id: str, limit: int, user_id: str) -> list[MetricSample]:
+    await get_container(db, container_id, user_id)
     result = await db.execute(
         select(MetricSample)
         .where(MetricSample.container_id == container_id)

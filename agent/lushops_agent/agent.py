@@ -7,11 +7,11 @@ Replaces the API's built-in simulator. Disable the simulator on the API
 import logging
 import time
 
-from sentinel_agent.client import ApiClient
-from sentinel_agent.config import Config
-from sentinel_agent.docker_source import DockerSource
+from lushops_agent.client import ApiClient
+from lushops_agent.config import Config
+from lushops_agent.docker_source import DockerSource
 
-logger = logging.getLogger("sentinel.agent")
+logger = logging.getLogger("lushops.agent")
 
 
 class Agent:

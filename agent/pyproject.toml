@@ -1,7 +1,7 @@
 [project]
-name = "sentinel-agent"
+name = "lushops-agent"
 version = "0.1.0"
-description = "On-VM collector/executor for Sentinel — pushes Docker metrics and runs remediation actions"
+description = "On-VM collector/executor for LushOps — pushes Docker metrics and runs remediation actions"
 requires-python = ">=3.13"
 dependencies = [
     "httpx>=0.28",
@@ -20,4 +20,4 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["sentinel_agent"]
+packages = ["lushops_agent"]

@@ -5,6 +5,7 @@ from app.core.exceptions import ConflictError
 from app.core.security import hash_password, verify_password
 from app.modules.auth.models import User
 from app.modules.auth.schemas import UserCreate
+from app.modules.organizations import service as orgs
 
 
 async def get_by_id(db: AsyncSession, user_id: str) -> User | None:
@@ -26,6 +27,9 @@ async def create_user(db: AsyncSession, payload: UserCreate) -> User:
         role=payload.role,
     )
     db.add(user)
+    await db.flush()
+    # Every new user starts with their own organization so they can add apps.
+    await orgs.create_personal_organization(db, user.id, user.full_name)
     await db.commit()
     await db.refresh(user)
     return user

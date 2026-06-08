@@ -1,11 +1,11 @@
-"""Entrypoint: `python -m sentinel_agent`."""
+"""Entrypoint: `python -m lushops_agent`."""
 
 import logging
 
-from sentinel_agent.agent import Agent
-from sentinel_agent.client import ApiClient
-from sentinel_agent.config import Config
-from sentinel_agent.docker_source import DockerSource
+from lushops_agent.agent import Agent
+from lushops_agent.client import ApiClient
+from lushops_agent.config import Config
+from lushops_agent.docker_source import DockerSource
 
 
 def main() -> None:

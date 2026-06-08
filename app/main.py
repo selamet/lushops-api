@@ -21,6 +21,7 @@ from app.modules.engine import service as engine_service
 from app.modules.engine.router import router as engine_router
 from app.modules.metrics.router import router as metrics_router
 from app.modules.notifications.router import router as notifications_router
+from app.modules.organizations.router import router as organizations_router
 from app.modules.rules.router import router as rules_router
 from app.modules.settings.router import router as settings_router
 from app.modules.simulator import service as simulator_service
@@ -80,6 +81,7 @@ def create_app() -> FastAPI:
         return {"status": "ok"}
 
     app.include_router(auth_router)
+    app.include_router(organizations_router)
     app.include_router(apps_router)
     app.include_router(containers_router)
     app.include_router(metrics_router)

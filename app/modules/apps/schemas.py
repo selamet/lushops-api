@@ -15,6 +15,7 @@ class VmInfo(CamelModel):
 
 
 class AppCreate(CamelModel):
+    organization_id: str = Field(min_length=1)
     name: str = Field(min_length=1, max_length=80)
     description: str = Field(default="", max_length=200)
     env: Environment = Environment.prod
@@ -41,6 +42,7 @@ class AppUpdate(CamelModel):
 
 class AppOut(CamelModel):
     id: str
+    organization_id: str
     name: str
     env: Environment
     description: str

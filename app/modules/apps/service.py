@@ -4,25 +4,36 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.exceptions import ConflictError, NotFoundError
 from app.modules.apps.models import App
 from app.modules.apps.schemas import AppCreate, AppUpdate
+from app.modules.organizations import service as orgs
+from app.modules.organizations.models import OrganizationMember
 
 
-async def list_apps(db: AsyncSession) -> list[App]:
-    result = await db.execute(select(App).order_by(App.name))
+async def list_apps(db: AsyncSession, user_id: str) -> list[App]:
+    """Only apps belonging to organizations the user is a member of."""
+    result = await db.execute(
+        select(App)
+        .join(OrganizationMember, OrganizationMember.organization_id == App.organization_id)
+        .where(OrganizationMember.user_id == user_id)
+        .order_by(App.name)
+    )
     return list(result.scalars().all())
 
 
-async def get_app(db: AsyncSession, app_id: str) -> App:
+async def get_app(db: AsyncSession, app_id: str, user_id: str) -> App:
     app = await db.get(App, app_id)
-    if not app:
+    if not app or await orgs.get_role(db, user_id, app.organization_id) is None:
+        # Hide apps in organizations the user cannot see.
         raise NotFoundError("App not found")
     return app
 
 
-async def create_app(db: AsyncSession, payload: AppCreate) -> App:
+async def create_app(db: AsyncSession, payload: AppCreate, user_id: str) -> App:
+    await orgs.require_member(db, user_id, payload.organization_id)
     existing = await db.execute(select(App).where(App.name == payload.name))
     if existing.scalar_one_or_none():
         raise ConflictError("An app with this name already exists")
     app = App(
+        organization_id=payload.organization_id,
         name=payload.name,
         description=payload.description,
         env=payload.env,
@@ -44,8 +55,8 @@ async def create_app(db: AsyncSession, payload: AppCreate) -> App:
     return app
 
 
-async def update_app(db: AsyncSession, app_id: str, payload: AppUpdate) -> App:
-    app = await get_app(db, app_id)
+async def update_app(db: AsyncSession, app_id: str, payload: AppUpdate, user_id: str) -> App:
+    app = await get_app(db, app_id, user_id)
     data = payload.model_dump(exclude_unset=True)
     if "vm" in data:
         vm = data.pop("vm")
@@ -62,7 +73,7 @@ async def update_app(db: AsyncSession, app_id: str, payload: AppUpdate) -> App:
     return app
 
 
-async def delete_app(db: AsyncSession, app_id: str) -> None:
-    app = await get_app(db, app_id)
+async def delete_app(db: AsyncSession, app_id: str, user_id: str) -> None:
+    app = await get_app(db, app_id, user_id)
     await db.delete(app)
     await db.commit()

@@ -1,7 +1,7 @@
 import enum
 from typing import TYPE_CHECKING
 
-from sqlalchemy import Enum, Integer, String, Text
+from sqlalchemy import Enum, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base, IdMixin, TimestampMixin
@@ -41,6 +41,9 @@ class AuthMethod(enum.StrEnum):
 class App(IdMixin, TimestampMixin, Base):
     __tablename__ = "apps"
 
+    organization_id: Mapped[str] = mapped_column(
+        "organizationId", ForeignKey("organizations.id", ondelete="CASCADE"), index=True
+    )
     name: Mapped[str] = mapped_column(String(80), unique=True, index=True)
     env: Mapped[Environment] = mapped_column(Enum(Environment), default=Environment.prod)
     description: Mapped[str] = mapped_column(Text, default="")

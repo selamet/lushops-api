@@ -26,6 +26,7 @@ from app.modules.containers.models import (
 )
 from app.modules.metrics.models import MetricSample
 from app.modules.notifications.models import ChannelType, NotificationChannel
+from app.modules.organizations.models import Organization, OrganizationMember, OrgRole
 from app.modules.rules.models import AlarmRule, RemediationRule
 
 ADMIN_EMAIL = "admin@sentinel.dev"
@@ -189,13 +190,19 @@ async def seed() -> None:
             print("Fleet already seeded — nothing to do.")
             return
 
-        db.add(User(email=ADMIN_EMAIL, full_name="Sentinel Admin", password_hash=hash_password(ADMIN_PASSWORD), role=UserRole.admin))
+        admin = User(email=ADMIN_EMAIL, full_name="Sentinel Admin", password_hash=hash_password(ADMIN_PASSWORD), role=UserRole.admin)
+        db.add(admin)
+        org = Organization(name="Acme Engineering", slug="acme")
+        db.add(org)
+        await db.flush()
+        db.add(OrganizationMember(organization_id=org.id, user_id=admin.id, role=OrgRole.owner))
 
         apps_by_name = {}
         containers_by_name = {}
         for spec in APPS:
             instance, zone, machine, ip, os_name = spec["vm"]
             app = App(
+                organization_id=org.id,
                 name=spec["name"], env=spec["env"], description=spec["description"], health=spec["health"],
                 compose_path=spec["compose_path"], provider=spec.get("provider", CloudProvider.gcp),
                 project=spec["gcp_project"], auth_method=spec.get("auth_method", AuthMethod.sa),

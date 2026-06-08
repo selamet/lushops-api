@@ -27,7 +27,7 @@ from app.modules.settings.router import router as settings_router
 from app.modules.simulator import service as simulator_service
 
 limiter = Limiter(key_func=get_remote_address, default_limits=[settings.rate_limit])
-logger = logging.getLogger("sentinel.engine")
+logger = logging.getLogger("lushops.engine")
 
 
 async def _periodic(interval: int, runner, label: str) -> None:

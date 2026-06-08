@@ -7,7 +7,7 @@ import os
 from dataclasses import dataclass
 from pathlib import Path
 
-_REQUIRED = ("SENTINEL_AGENT_EMAIL", "SENTINEL_AGENT_PASSWORD", "SENTINEL_APP_ID")
+_REQUIRED = ("LUSHOPS_AGENT_EMAIL", "LUSHOPS_AGENT_PASSWORD", "LUSHOPS_APP_ID")
 
 
 def _load_dotenv(path: Path) -> None:
@@ -38,10 +38,10 @@ class Config:
         if missing:
             raise SystemExit(f"Missing required environment variables: {', '.join(missing)}")
         return cls(
-            api_url=os.environ.get("SENTINEL_API_URL", "http://localhost:8000").rstrip("/"),
-            email=os.environ["SENTINEL_AGENT_EMAIL"],
-            password=os.environ["SENTINEL_AGENT_PASSWORD"],
-            app_id=os.environ["SENTINEL_APP_ID"],
-            interval=int(os.environ.get("SENTINEL_AGENT_INTERVAL", "5")),
-            timeout=float(os.environ.get("SENTINEL_AGENT_TIMEOUT", "10")),
+            api_url=os.environ.get("LUSHOPS_API_URL", "http://localhost:8000").rstrip("/"),
+            email=os.environ["LUSHOPS_AGENT_EMAIL"],
+            password=os.environ["LUSHOPS_AGENT_PASSWORD"],
+            app_id=os.environ["LUSHOPS_APP_ID"],
+            interval=int(os.environ.get("LUSHOPS_AGENT_INTERVAL", "5")),
+            timeout=float(os.environ.get("LUSHOPS_AGENT_TIMEOUT", "10")),
         )

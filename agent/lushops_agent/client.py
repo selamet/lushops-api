@@ -1,4 +1,4 @@
-"""Thin httpx client for the Sentinel API.
+"""Thin httpx client for the LushOps API.
 
 Logs in with the agent's service account, sends the JWT as a bearer token and
 transparently re-authenticates once on a 401. Payloads are camelCase to match

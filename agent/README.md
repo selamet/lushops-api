@@ -1,6 +1,6 @@
-# Sentinel Agent
+# LushOps Agent
 
-On-VM collector and executor for **Sentinel**. It is the real-fleet replacement
+On-VM collector and executor for **LushOps**. It is the real-fleet replacement
 for the API's built-in `simulator` module: instead of walking fake numbers, it
 reads live state from the Docker daemon and drives the same loop.
 
@@ -17,7 +17,7 @@ container `name` registered in the API for the agent's app.
 ## Stack
 
 - **Python 3.13**
-- **httpx** — talks to the Sentinel API (JWT auth, refreshes on 401)
+- **httpx** — talks to the LushOps API (JWT auth, refreshes on 401)
 - **docker** SDK — reads `stats`/`inspect` and runs lifecycle actions
 
 ## Setup
@@ -34,16 +34,16 @@ On the API, create the service account the agent logs in as and find the app id:
 ```bash
 # operator role: may write metrics, state and action results
 curl -X POST $API/auth/register -H 'Content-Type: application/json' \
-  -d '{"email":"agent@sentinel.local","fullName":"VM Agent","password":"<strong>","role":"operator"}'
+  -d '{"email":"agent@lushops.local","fullName":"VM Agent","password":"<strong>","role":"operator"}'
 curl $API/apps   # copy the id of the app this VM hosts
 ```
 
-Set `SENTINEL_AGENT_EMAIL`, `SENTINEL_AGENT_PASSWORD` and `SENTINEL_APP_ID` in `.env`.
+Set `LUSHOPS_AGENT_EMAIL`, `LUSHOPS_AGENT_PASSWORD` and `LUSHOPS_APP_ID` in `.env`.
 
 ## Run
 
 ```bash
-python -m sentinel_agent
+python -m lushops_agent
 ```
 
 > Turn the API simulator **off** (`SIMULATOR_ENABLED=false`) when an agent is

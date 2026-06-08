@@ -8,11 +8,11 @@ from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
-    app_name: str = "Sentinel API"
+    app_name: str = "LushOps API"
     environment: str = "development"
     debug: bool = True
 
-    database_url: str = "sqlite+aiosqlite:///./sentinel.db"
+    database_url: str = "sqlite+aiosqlite:///./lushops.db"
 
     jwt_secret: str = "change-me-in-production"
     jwt_algorithm: str = "HS256"

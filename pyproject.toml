@@ -1,7 +1,7 @@
 [project]
-name = "sentinel-backend"
+name = "lushops-backend"
 version = "0.1.0"
-description = "Backend API for Sentinel — container monitoring & alarm panel"
+description = "Backend API for LushOps — container monitoring & alarm panel"
 requires-python = ">=3.13"
 dependencies = [
     "fastapi>=0.118",

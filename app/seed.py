@@ -29,7 +29,7 @@ from app.modules.notifications.models import ChannelType, NotificationChannel
 from app.modules.organizations.models import Organization, OrganizationMember, OrgRole
 from app.modules.rules.models import AlarmRule, RemediationRule
 
-ADMIN_EMAIL = "admin@sentinel.dev"
+ADMIN_EMAIL = "admin@lushops.dev"
 ADMIN_PASSWORD = "changeme123"
 
 APPS = [
@@ -190,7 +190,7 @@ async def seed() -> None:
             print("Fleet already seeded — nothing to do.")
             return
 
-        admin = User(email=ADMIN_EMAIL, full_name="Sentinel Admin", password_hash=hash_password(ADMIN_PASSWORD), role=UserRole.admin)
+        admin = User(email=ADMIN_EMAIL, full_name="LushOps Admin", password_hash=hash_password(ADMIN_PASSWORD), role=UserRole.admin)
         db.add(admin)
         org = Organization(name="Acme Engineering", slug="acme")
         db.add(org)

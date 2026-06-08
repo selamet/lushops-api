@@ -1,6 +1,6 @@
-# Sentinel Backend
+# LushOps Backend
 
-FastAPI backend for **Sentinel** — the container monitoring & alarm panel. Modular
+FastAPI backend for **LushOps** — the container monitoring & alarm panel. Modular
 ("app-based") architecture: every domain lives in a self-contained module under
 `app/modules/<name>` exposing `models`, `schemas`, `service` and `router`.
 

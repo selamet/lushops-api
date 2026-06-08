@@ -14,7 +14,7 @@ from sqlalchemy import func, select
 from app.core.database import Base, engine, session_factory
 from app.core.security import hash_password
 from app.modules.alarms.models import Alarm, AlarmState, Severity, TimelineEvent
-from app.modules.apps.models import App, AppHealth, AuthMethod, Environment
+from app.modules.apps.models import App, AppHealth, AuthMethod, CloudProvider, Environment
 from app.modules.auth.models import User, UserRole
 from app.modules.containers.models import (
     Container,
@@ -71,6 +71,8 @@ APPS = [
         "description": "Event collection & ETL jobs",
         "health": AppHealth.crit,
         "compose_path": "docker-compose.staging.yml",
+        "provider": CloudProvider.aws,
+        "auth_method": AuthMethod.iam,
         "gcp_project": "acme-analytics-stg",
         "vm": ("vm-analytics-stg", "europe-west3-a", "e2-standard-4", "10.156.0.8", "Container-Optimized OS 109"),
         "containers": [
@@ -86,6 +88,8 @@ APPS = [
         "description": "Push / SMS / email delivery gateway",
         "health": AppHealth.warn,
         "compose_path": "docker-compose.prod.yml",
+        "provider": CloudProvider.azure,
+        "auth_method": AuthMethod.sp,
         "gcp_project": "acme-notify-prod",
         "vm": ("vm-notify-prod", "europe-west1-b", "e2-medium", "10.164.0.33", "Container-Optimized OS 113"),
         "containers": [
@@ -193,7 +197,8 @@ async def seed() -> None:
             instance, zone, machine, ip, os_name = spec["vm"]
             app = App(
                 name=spec["name"], env=spec["env"], description=spec["description"], health=spec["health"],
-                compose_path=spec["compose_path"], gcp_project=spec["gcp_project"], auth_method=AuthMethod.sa,
+                compose_path=spec["compose_path"], provider=spec.get("provider", CloudProvider.gcp),
+                project=spec["gcp_project"], auth_method=spec.get("auth_method", AuthMethod.sa),
                 vm_instance=instance, vm_zone=zone, vm_machine=machine, vm_ip=ip, vm_os=os_name,
             )
             for row in spec["containers"]:

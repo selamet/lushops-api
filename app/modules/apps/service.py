@@ -27,7 +27,8 @@ async def create_app(db: AsyncSession, payload: AppCreate) -> App:
         description=payload.description,
         env=payload.env,
         compose_path=payload.compose_path,
-        gcp_project=payload.gcp_project,
+        provider=payload.provider,
+        project=payload.project,
         auth_method=payload.auth_method,
         collect_interval=payload.collect_interval,
         credential_ref=payload.credential_ref,
@@ -53,11 +54,9 @@ async def update_app(db: AsyncSession, app_id: str, payload: AppUpdate) -> App:
         app.vm_machine = vm["machine"]
         app.vm_ip = vm["ip"]
         app.vm_os = vm["os"]
-    for field in ("description", "env", "health", "auth_method", "compose_path", "collect_interval"):
+    for field in ("description", "env", "health", "provider", "project", "auth_method", "compose_path", "collect_interval"):
         if field in data:
             setattr(app, field, data[field])
-    if "gcp_project" in data:
-        app.gcp_project = data["gcp_project"]
     await db.commit()
     await db.refresh(app)
     return app
